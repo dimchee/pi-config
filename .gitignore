@@ -1,5 +1,26 @@
-sessions/
-npm/
-bin/
+# --- pi runtime state: machine-local, regenerated, never commit ---
 auth.json
+agent/auth.json
+agent/install/
+agent/npm/
+agent/bin/
+agent/sessions/
+agent/tmp/
+agent/models-store.json
+agent/opencode-free.json
+
+# --- scratch / generic noise ---
 tmp/
+*.log
+.DS_Store
+Thumbs.db
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+.direnv/
+.pytest_cache/
+.hypothesis/
+.mypy_cache/
+.ruff_cache/
+result

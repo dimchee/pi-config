@@ -1,0 +1,6 @@
+# Normalise line endings across machines (repo has no CRLF content today,
+# so this is a no-op renormalisation and prevents future churn).
+* text=auto eol=lf
+
+# Vendored skill data: large generated JSON, keep byte-exact.
+agent/skills/claude-skill-typst/typst/data/** -text

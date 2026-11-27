@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "1.5.0",
+  "lastChangelogVersion": "1.7.0",
   "theme": "dark",
   "defaultProvider": "opencode-free",
   "defaultModel": "deepseek-v4.1-flash-free",
@@ -14,7 +14,8 @@
     "enabled": false
   },
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:@zeldrisho/pi-opencode-free\",\"scope\":\"user\"}": "0.3.3",
-    "{\"source\":\"npm:@aliou/pi-guardrails\",\"scope\":\"user\"}": "0.23.0"
-  }
+    "{\"source\":\"npm:@zeldrisho/pi-opencode-free\",\"scope\":\"user\"}": "0.6.0",
+    "{\"source\":\"npm:@aliou/pi-guardrails\",\"scope\":\"user\"}": "0.24.0"
+  },
+  "quietStartup": "header"
 }
