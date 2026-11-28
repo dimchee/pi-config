@@ -103,35 +103,52 @@
         ]
       );
 
-      # Browser binaries + uBlock Origin addon + GeoIP databases,
-      # fetched once at build time into the Nix store (fixed-output derivation).
+      # Every external input is pinned by content hash (no live network in
+      # the build, no "latest" URLs), so the build cannot drift. To upgrade a
+      # component, change its version/url and set its hash to lib.fakeHash,
+      # then copy the hash from the error message.
+      camoufoxZip = pkgs.fetchurl {
+        url = "https://github.com/daijro/camoufox/releases/download/v${camoufoxVersion}/camoufox-${camoufoxVersion}-lin.x86_64.zip";
+        hash = "sha256-kk8xCczW1HzWoDhNZ6NF+t+XXUi2MZ+Nu9WVTFiJgr0=";
+      };
+      ubo = pkgs.fetchurl {
+        url = "https://addons.mozilla.org/firefox/downloads/file/5316374/ublock_origin-1.77.4.xpi";
+        hash = "sha256-X/1SuGPVoCpjlCPpAlL3p/iGbFWZ42CXD00fad/Et0o=";
+      };
+      geolite2 = pkgs.fetchurl {
+        url = "https://registry.npmjs.org/@ip-location-db/geolite2-city-mmdb/-/geolite2-city-mmdb-2.3.2026061719.tgz";
+        hash = "sha512-kw4qlVqitwp2jJXK4/FkLvR2QEFSvi36Lw4HiouP9OIYUuKNab9DYEHAqncytvt+Gnhsj8eL+BmJEV1XNGiJ7g==";
+      };
+
+      # Assembles the layout the `camoufox` Python package expects in its
+      # cache dir (browsers/, addons/, geoip/), without running its fetcher.
       camoufox-data = pkgs.stdenv.mkDerivation {
         name = "camoufox-data-${camoufoxVersion}";
 
-        nativeBuildInputs = [ pythonEnv ];
+        nativeBuildInputs = [ pkgs.unzip ];
+        dontUnpack = true;
 
         buildCommand = ''
-          export XDG_CACHE_HOME=$TMPDIR/cache
-          mkdir -p "$XDG_CACHE_HOME"
+          sha=$(sha256sum ${camoufoxZip} | cut -c1-8)
+          browser=$out/browsers/official/${camoufoxFullVersion}
+          test "$sha" = "${lib.last (lib.splitString "-" camoufoxFullVersion)}"
 
-          camoufox sync
-          camoufox fetch ${camoufoxVersion}
+          mkdir -p $browser $out/addons/UBO $out/geoip/mmdb
+          unzip -q ${camoufoxZip} -d $browser
+          chmod -R 755 $browser     # same as camoufox's own installer
+          unzip -q ${ubo} -d $out/addons/UBO || [ $? -eq 1 ]   # 1 = warnings only
 
-          installed="$XDG_CACHE_HOME/camoufox"
-          test -d "$installed/browsers" || { echo "fetch failed"; exit 1; }
+          tar xzf ${geolite2} -C . package/geolite2-city-ipv4.mmdb package/geolite2-city-ipv6.mmdb
+          cp package/geolite2-city-ipv4.mmdb "$out/geoip/mmdb/maxmind geolite2-ipv4.mmdb"
+          cp package/geolite2-city-ipv6.mmdb "$out/geoip/mmdb/maxmind geolite2-ipv6.mmdb"
+          echo "name: MaxMind GeoLite2" > $out/geoip/config.yml
 
-          mkdir -p $out
-          # Only ship immutable data; volatile files (config.json,
-          # repo_cache.json) are generated at runtime.
-          mv "$installed/browsers" $out/
-          if [ -d "$installed/addons" ]; then mv "$installed/addons" $out/; fi
-          if [ -d "$installed/geoip"  ]; then mv "$installed/geoip"  $out/; fi
+          # Same metadata `camoufox fetch` would write
+          cat > $browser/version.json <<EOF
+          {"version":"${lib.head (lib.splitString "-" camoufoxVersion)}","build":"${lib.last (lib.splitString "-" camoufoxVersion)}","prerelease":false,"asset_id":null,"asset_size":null,"asset_updated_at":null,"sha256":"$(sha256sum ${camoufoxZip} | cut -d' ' -f1)","created_at":"2026-07-19T07:19:16Z"}
+          EOF
           touch $out/.0.5_FLAG      # compat marker, prevents auto-wipe
         '';
-
-        outputHashAlgo = "sha256";
-        outputHashMode = "recursive";
-        outputHash = "sha256-1XdTuTln7unX8JcwuMkf/kU7Py/4n+KPaR7iW6CXnnk=";
       };
       shellHook = ''
         # Bootstrap store data for interactive use too
