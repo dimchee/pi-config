@@ -131,7 +131,7 @@
 
         outputHashAlgo = "sha256";
         outputHashMode = "recursive";
-        outputHash = "sha256-HFvfPE9cMl2dwLBGRF6qvZn79iG+mra0moFf3rMHwUs=";
+        outputHash = "sha256-1XdTuTln7unX8JcwuMkf/kU7Py/4n+KPaR7iW6CXnnk=";
       };
       shellHook = ''
         # Bootstrap store data for interactive use too
