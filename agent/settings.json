@@ -1,11 +1,10 @@
 {
-  "lastChangelogVersion": "1.7.0",
+  "lastChangelogVersion": "1.8.0",
   "theme": "dark",
   "defaultProvider": "opencode-free",
   "defaultModel": "deepseek-v4.1-flash-free",
   "defaultThinkingLevel": "high",
   "packages": [
-    "npm:@aliou/pi-guardrails",
     "npm:pi-nvim",
     "npm:pi-questions",
     "npm:@zeldrisho/pi-opencode-free"
@@ -15,7 +14,7 @@
   },
   "extensionChangelogVersions": {
     "{\"source\":\"npm:@zeldrisho/pi-opencode-free\",\"scope\":\"user\"}": "0.6.0",
-    "{\"source\":\"npm:@aliou/pi-guardrails\",\"scope\":\"user\"}": "0.24.0"
+    "{\"source\":\"npm:@aliou/pi-guardrails\",\"scope\":\"user\"}": "0.24.1"
   },
   "quietStartup": "header"
 }
