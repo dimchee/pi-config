@@ -44,6 +44,7 @@
             pkgs.nix
             pkgs.nodejs
             pkgs.git
+            pkgs.bashInteractive # only /bin/sh is bound otherwise, so pi falls back to POSIX sh for the bash tool.
           ])
           (set-env "NIX_REMOTE" "daemon")
           (readonly "/nix/store")

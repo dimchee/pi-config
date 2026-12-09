@@ -18,7 +18,8 @@ packages, no `$HOME` contents, no services: every tool comes from Nix.
 
 ## Tools
 
-On PATH: `nix` (+daemon), `git`, `node`/`npm`, `rg`, `fd`, coreutils, `/bin/sh`.
+On PATH: `nix` (+daemon), `git`, `node`/`npm`, `bash`, `rg`, `fd`, coreutils,
+`/bin/sh`.
 No `python3`, `curl`, `jq`, `grep`, `find`, `sed`, `tar` — use `rg`/`fd`.
 Everything else goes through nix (`-c` takes argv, not a shell):
 
@@ -28,8 +29,12 @@ nix shell nixpkgs#curl nixpkgs#jq -c sh -c 'curl -s URL | jq .name'
 ```
 
 For anything not one-shot, prefer pinning the tools in the project: write a
-`flake.nix` with a devShell and use `nix develop -c <tool>`. Start from a
-registry template when one fits instead of writing it by hand:
+`flake.nix` with a devShell. In a project with a `flake.nix` the devShell is
+loaded automatically into every shell command (its `PATH` is prepended and
+`shellHook` exports are applied), so project tools run directly — no
+`nix develop -c` prefix needed — and editing the flake reloads it for the next
+command. Elsewhere use `nix develop -c <tool>`. Start from a registry template
+when one fits instead of writing it by hand:
 
 ```bash
 nix flake init -t templates#devshell    # generic devShell; also #python, #rust, …; add a lock: nix flake lock

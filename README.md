@@ -23,6 +23,26 @@ daemon socket, and `/nix/store`; everything else in `$HOME` is absent and
 `~`/`/tmp` are ephemeral. The rules pi follows inside it are in
 `agent/APPEND_SYSTEM.md`.
 
+## Project devShells
+
+The jail clears the environment, so a project's devShell is not inherited from
+the launching shell. `agent/extensions/devshell-env.ts` loads it inside the
+jail instead: on the first bash command of a session it runs
+`nix develop --command env -0` in the project root and merges the result into
+every command, with the devShell `PATH` prepended and the jail `PATH` kept as
+fallback.
+
+- `shellHook` exports are captured (that's why `nix develop` is used rather
+  than `nix print-dev-env`).
+- Editing `flake.nix` or `flake.lock` reloads the environment before the next
+  command. Local `path:` inputs elsewhere are not tracked.
+- `/devshell` reloads unconditionally, e.g. after changing an input.
+- `.envrc`/direnv is not supported.
+
+Only projects with a `flake.nix` are affected, and the first command in such a
+project pays for one `nix develop` (well under a second once cached). Use
+`nix run ~/.pi#config` to edit the extension or the flake.
+
 ## Skill toolboxes
 
 This flake is the single entry point for skill tools; each skill only has a
