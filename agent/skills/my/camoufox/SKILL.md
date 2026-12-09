@@ -10,15 +10,24 @@ instances (Camoufox). The client `camoufox_tool/cli.py` is the only thing you
 need to call. The server **starts automatically** on first use — never manage
 its lifecycle.
 
-Everything is Nix-packaged; always invoke through nix so the right Python,
-libraries and pinned browser binaries are used.
+Everything is Nix-packaged as packages of the `~/.pi` flake; always invoke
+through nix so the right Python, libraries and pinned browser binaries are used.
 
-**All paths in this file are relative to the directory containing this
-SKILL.md (the flake repo). Resolve them against that directory, then run all
-commands from there:**
+**Sandbox notes (pi jail).** Network and loopback (`127.0.0.1:8931`) work, but
+`~` is an ephemeral tmpfs: keep downloads, screenshots and snippet files under
+the project dir (e.g. `./tmp`) or `~/.pi`. `~/.cache/camoufox` and
+`~/.local/state/camoufox-server/` are writeable but wiped when pi exits — the
+wrapper re-links the browser out of the store on every launch, so that is
+normal, and the server log only exists for the current session.
 
-    cd <skill-dir>               # the directory this SKILL.md lives in
-    nix run .#cam -- <cmd> ...
+**Commands work from any directory** — the wrapper sets `PYTHONPATH` to this
+skill directory itself:
+
+    nix run ~/.pi#cam -- <cmd> ...
+
+`~/.pi` must be the git-checked-out config repo (nix ignores untracked files).
+The flake is evaluated per call, so no relaunch is needed; inside loops prefer
+`nix shell ~/.pi#camoufox-tools -c cam <cmd>` to skip that evaluation.
 
 ## Output discipline (safe to script)
 
@@ -30,12 +39,12 @@ commands from there:**
   "wait 30-60s"). Exit code is 1. Add `--debug` to any command to dump the
   full structured error payload instead.
 - First call builds the wrapper (~10s if cached); subsequent calls are fast.
-- Shorthands below assume you are in the skill dir and use `nix run .#cam --`.
+- Shorthands below use `nix run ~/.pi#cam --`.
 
 ## Web search — start here
 
 ```sh
-nix run .#cam -- search "linux kernel" -n 5
+nix run ~/.pi#cam -- search "linux kernel" -n 5
 ```
 
 Output: markdown list of title/link/snippet, footer carries `--next TOKEN`.
@@ -59,7 +68,7 @@ anti-bot page you get a typed error:
 To get MORE results, take the token from the footer:
 
 ```sh
-nix run .#cam -- search --next <TOKEN>
+nix run ~/.pi#cam -- search --next <TOKEN>
 ```
 
 The token remembers which engine produced it — just copy it verbatim.
@@ -69,35 +78,33 @@ The token remembers which engine produced it — just copy it verbatim.
 Stateful flows use a session id (SID); each SID pins one browser instance.
 
 ```sh
-SKILL=<skill-dir>                     # resolve against this SKILL.md's location
 mkdir -p ./tmp && SCRATCH=$PWD/tmp    # workspace scratch dir for downloads/shots
-cd "$SKILL"
-nix run .#cam -- open https://example.com          # prints {sid, title, url, status}
-SID=$(nix run .#cam -- open https://example.com --print-sid)   # bare id form
-nix run .#cam -- text --session $SID               # readable text of current page
-nix run .#cam -- click "#login-button" --session $SID
-nix run .#cam -- fill "input[name=q]" "query" --session $SID
-nix run .#cam -- key Enter --session $SID
-nix run .#cam -- shot "$SCRATCH/shot.png" --full-page --session $SID
-nix run .#cam -- eval "document.querySelectorAll('a').length" --session $SID
-nix run .#cam -- wait ".results" --session $SID    # default timeout 15s (--timeout-ms)
-nix run .#cam -- close-session $SID                # free the instance immediately
+nix run ~/.pi#cam -- open https://example.com          # prints {sid, title, url, status}
+SID=$(nix run ~/.pi#cam -- open https://example.com --print-sid)   # bare id form
+nix run ~/.pi#cam -- text --session $SID               # readable text of current page
+nix run ~/.pi#cam -- click "#login-button" --session $SID
+nix run ~/.pi#cam -- fill "input[name=q]" "query" --session $SID
+nix run ~/.pi#cam -- key Enter --session $SID
+nix run ~/.pi#cam -- shot "$SCRATCH/shot.png" --full-page --session $SID
+nix run ~/.pi#cam -- eval "document.querySelectorAll('a').length" --session $SID
+nix run ~/.pi#cam -- wait ".results" --session $SID    # default timeout 15s (--timeout-ms)
+nix run ~/.pi#cam -- close-session $SID                # free the instance immediately
 ```
 
 One-off pages don't need a session at all:
 
 ```sh
-nix run .#cam -- text https://example.com            # fetch + extract, no SID
-nix run .#cam -- text https://example.com --selector main   # main content only
-nix run .#cam -- html https://example.com            # raw HTML variant
+nix run ~/.pi#cam -- text https://example.com            # fetch + extract, no SID
+nix run ~/.pi#cam -- text https://example.com --selector main   # main content only
+nix run ~/.pi#cam -- html https://example.com            # raw HTML variant
 ```
 
 Session management:
 
 ```sh
-nix run .#cam -- sessions          # sid, url, title, age/idle seconds
-nix run .#cam -- close-all         # pool stuck? force-release every session
-nix run .#cam -- close-all --except $SID
+nix run ~/.pi#cam -- sessions          # sid, url, title, age/idle seconds
+nix run ~/.pi#cam -- close-all         # pool stuck? force-release every session
+nix run ~/.pi#cam -- close-all --except $SID
 ```
 
 Rules of thumb:
@@ -119,14 +126,14 @@ also executed in page context). Set a variable named `result` and/or use
 
 ```sh
 # from a scratch dir under the workspace (./tmp)
-cat > snippet.py <<'EOF'
+mkdir -p tmp
+cat > tmp/snippet.py <<'EOF'
 result = []
 for link in await page.query_selector_all("a[href]"):
     result.append(await link.get_attribute("href"))
 print(f"found {len(result)} links")
 EOF
-cd <skill-dir>
-nix run .#cam -- run "$OLDPWD/snippet.py" --session $SID
+nix run ~/.pi#cam -- run "$PWD/tmp/snippet.py" --session $SID
 # -> {"sid": "...", "result": "[...]", "logs": "found 23 links"}
 ```
 
@@ -177,11 +184,11 @@ to force-close all sessions).
 - Timeouts/retries/rate-guard are tunable via env on the server:
   `CAMOUFOX_SEARCH_TIMEOUT`, `CAMOUFOX_GOTO_TIMEOUT`,
   `CAMOUFOX_SEARCH_RETRIES`, `CAMOUFOX_SEARCH_MIN_INTERVAL`.
-- Tests: run `nix develop -c pytest` from this skill's directory (offline,
-  uses local fixture pages); add `RUN_LIVE=1` to also exercise live DuckDuckGo.
+- Tests: `cd <skill-dir> && nix develop ~/.pi#camoufox -c pytest` (offline, uses
+  local fixture pages); add `RUN_LIVE=1` to also exercise live DuckDuckGo.
 - Server binary (only if manual restart is ever required):
-  `nix run .#camoufox-server` from the skill dir — normally never touched,
-  it auto-starts on first CLI call.
+  `nix run ~/.pi#camoufox-server` — normally never touched, it auto-starts on
+  the first CLI call.
 
 ## Troubleshooting
 

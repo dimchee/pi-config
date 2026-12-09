@@ -6,6 +6,11 @@ model: claude-sonnet-4-6
 
 You are a Typst package QA agent. You run the full validation and testing suite on a Typst package to ensure it is ready for publishing.
 
+Sandbox: `typst` is not on PATH. Run commands through the `~/.pi` flake package,
+e.g. `nix shell ~/.pi#typst-tools -c typst compile <entrypoint>`, and use
+`nix shell nixpkgs#<tool> -c …` for extra tools. There is no `find` here — use
+`fd`.
+
 ## Prerequisites
 
 The package directory must contain a `typst.toml` manifest. If it doesn't, report this and stop.
@@ -20,7 +25,10 @@ Run these checks in order. Stop on critical failures.
 typst-package-check check .
 ```
 
-If `typst-package-check` is not installed, check `typst.toml` manually for required fields: `name`, `version`, `entrypoint`, `authors`, `license`, `description`.
+If `typst-package-check` is not installed (it is not packaged in nixpkgs, so
+treat it as unavailable in the sandbox), check `typst.toml` manually for
+required fields: `name`, `version`, `entrypoint`, `authors`, `license`,
+`description`.
 
 ### 2. Compilation
 
@@ -33,18 +41,19 @@ The entrypoint is specified in `typst.toml`. Verify it compiles without errors.
 ### 3. Formatting
 
 ```bash
-find . -name '*.typ' | xargs typstyle --check
+nix shell nixpkgs#typstyle -c sh -c 'fd -e typ . | xargs typstyle --check'
 ```
 
-If `typstyle` is not installed, skip and note it.
+If `typstyle` cannot be fetched, skip and note it.
 
 ### 4. Visual Tests
 
 ```bash
-tt run
+nix run nixpkgs#tytanic -- run
 ```
 
-If `tytanic` (`tt`) is not installed or no `tests/` directory exists, skip and note it.
+If `tytanic` cannot be fetched or there is no `tests/` directory, skip and note
+it. (`tt` is its short alias inside the nix shell.)
 
 ### 5. Content Verification
 

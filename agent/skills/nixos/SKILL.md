@@ -15,6 +15,16 @@ Complete reference for NixOS and the Nix ecosystem, auto-generated from official
 
 The `references/` directory contains full, unmodified documentation from those sources, updated daily.
 
+## Sandbox note
+
+pi runs in a bubblewrap jail (see `~/.pi/flake.nix`): this skill is for reading
+and explaining, not for changing the host. Administrative commands
+(`nixos-rebuild`, `nix-collect-garbage`, `nixos-enter`, `systemctl`,
+`nix-shell -p` interactive installs, mounts) cannot run inside the jail — say
+what the user should run on the host instead. Pure Nix expressions can be
+checked in the jail with `nix eval` / `nix build` / `nix repl`, and one-off
+tools are run with `nix run nixpkgs#<tool>`.
+
 ## How to Use
 
 1. Identify the topic from the user's question and read the matching reference file from the tables below.

@@ -38,45 +38,32 @@ Before writing code:
 4. Create the smallest script that solves the task.
 5. Run it and verify the output.
 
-## Running Simple Scripts
+## Running Scripts (sandboxed — no system Python)
 
-For standard-library scripts:
-
-```bash
-python3 script.py
-````
-
-For scripts requiring packages, use legacy `nix-shell -p` (NOT `nix shell nixpkgs#python3Packages.X`):
+There is no `python3` on the jail's PATH. Its interpreter is the `~/.pi` flake
+package `python-tools`, with the packages below already importable:
 
 ```bash
-nix-shell -p python3Packages.openpyxl --run 'python3 script.py'
+cat > script.py <<'EOF'
+import requests
+print(requests.get("https://example.com").status_code)
+EOF
+nix shell ~/.pi#python-tools -c python3 script.py
 ```
 
-Multiple packages:
+Need another library? Add it to `tools.nix` next to this SKILL.md (`ps.<name>`),
+`git add` it (nix ignores untracked files), and rerun — nixpkgs is pinned by
+`~/.pi/flake.lock`, nothing is installed globally.
+
+One-off stdlib script without the skill flake also works:
 
 ```bash
-nix-shell -p python3Packages.openpyxl python3Packages.pandas --run 'python3 script.py'
+nix run nixpkgs#python3 -- script.py
 ```
-
-> Why not `nix shell nixpkgs#python3Packages.X -c python3 ...`?
-> It does not work in this environment. Python packages in nixpkgs are separate store
-> paths and are NOT merged into the base python's site-packages, so `import X` fails.
-> Additionally, `nix shell` for a package without `bin/` entries adds nothing to PATH,
-> so `python3` resolves to the user-profile python (`~/.nix-profile/bin/python3`), which
-> has none of the package. `nix-shell -p` sets PYTHONPATH automatically.
->
-> `nix shell 'nixpkgs#python3.withPackages(ps: [ps.X])'` also fails here (parser treats
-> `nixpkgs` as a local path). Manual fallback if `nix-shell` is unavailable:
->
-> ```bash
-> PYTHONPATH="$(nix build --no-link --print-out-paths nixpkgs#python3Packages.X)/lib/python3.13/site-packages" \
->   python3 script.py
-> ```
-> (include transitive deps such as `et_xmlfile` for openpyxl in PYTHONPATH too).
 
 ## Common Package Mapping
 
-Use Nix packages for common needs:
+Already included in `~/.pi#python-tools`:
 
 | Task                | Package        |
 | ------------------- | -------------- |
@@ -117,6 +104,7 @@ Before modifying files:
 * create backups when changing user data
 * confirm before deleting or overwriting important files
 * all intermediate files should be in `tmp/`
+* never write to `~` outside `~/.pi` — it is an ephemeral tmpfs in the jail
 
 ## When Not To Use
 

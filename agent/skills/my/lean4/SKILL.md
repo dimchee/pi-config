@@ -21,12 +21,38 @@ Use this skill when editing Lean 4 proofs, debugging Lean builds, formalizing ma
 
 **Preserve statements, signatures, and docstrings** — they're the file's API. Don't change theorem/lemma statements, type signatures, or docstrings unless the user explicitly requests it. If a proof seems to require changing a statement or adding a custom axiom, stop and discuss with the user first.
 
-## Prerequisites
+## Prerequisites (sandbox: no global install)
 
-- **Lean 4** — `lean --version`
-- **Lake** — `lake --version`
-- **Python 3** — `python3 --version` (for helper scripts)
-- **ripgrep** (optional, 10-100x faster search)
+`lean`, `lake` and `python3` are not on the jail's PATH. They are packages of
+the `~/.pi` flake: `lean4-tools` has Lean 4 (`lean` + `lake`), Python 3, `rg`
+and `curl`:
+
+```bash
+nix shell ~/.pi#lean4-tools -c sh -c 'lean --version && lake build'
+nix shell ~/.pi#lean4-tools -c python3 scripts/sorry_analyzer.py . --format=summary
+```
+
+The package is defined in `tools.nix` next to this SKILL.md. All helper-script,
+`lake` and `lean` invocations below assume that shell.
+
+Toolchain notes:
+
+- `pkgs.lean4` is Lean **4.35.0** with `lake`. If the project's
+  `lean-toolchain` pins another version, use the flake's `elan` (it ships
+  `lean`/`lake` shims that auto-install the pinned toolchain) with a writable
+  `ELAN_HOME` inside the project, because `~` is an ephemeral tmpfs in the jail:
+
+  ```bash
+  cd <project-root>                       # has lean-toolchain
+  ELAN_HOME=$PWD/.elan nix shell ~/.pi#lean4-elan -c lake build
+  ```
+
+  (`lean4-elan` is a package of the same flake.) The first run downloads the
+  toolchain (slow, several hundred MB).
+- Caches under `~/.elan`, `~/.cache` are wiped when pi exits; project-local
+  `.lake/` (inside `$PWD`) persists. Prefer project-local caches and expect a
+  re-download of mathlib artifacts in a fresh session (`lake exe cache get`
+  writes into the project).
 
 ## Typical Workflow
 

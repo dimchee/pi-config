@@ -8,6 +8,22 @@ description: 'Typst document creation and package development. Use when: (1) Wor
 This skill targets Typst 0.15+. For Typst 0.14.2, use the `typst-0.14.2`
 repository tag for the previous skill snapshot.
 
+## Running commands (sandbox)
+
+`typst` is not on the jail's PATH. Its tools are packages of the `~/.pi` flake:
+`typst`, `pdftotext`, `jq`, and `python3` with `markdown-it-py` (for `scripts/`):
+
+```bash
+nix shell ~/.pi#typst-tools -c typst compile document.typ
+nix shell ~/.pi#typst-tools -c sh -c 'python3 scripts/search-packages.py chart'
+nix shell ~/.pi#typst-tools -c sh -c 'typst compile doc.typ -f html /dev/stdout | head'
+```
+
+The package is defined in `tools.nix` next to this SKILL.md — add tools there.
+Every bare `typst`, `pdftotext`, `jq` or `python3` command in this skill assumes
+that shell. The jail has no `find`/`grep` — use `fd`/`rg`. Write outputs into the
+project dir or `./tmp`; `~` is ephemeral scratch space.
+
 ## Compilation
 
 ```bash
@@ -111,13 +127,20 @@ Copy the closest starter, adjust, compile. For CVs, letters, or slides, search p
 
 ## Dependencies
 
-- **typst CLI 0.15+ recommended**: Install from https://typst.app or via package manager
-  - macOS: `brew install typst`
-  - Linux: `cargo install typst-cli`
-  - Windows: `winget install typst`
-- **pdftotext** (optional): For text-level output verification
-- **Python 3.10+** (optional): For package search and validation scripts
-- **jq** (optional): For parsing JSON output from `typst eval` in shell scripts
+Everything is provided by this skill's `tools.nix` (via `~/.pi#typst-tools`) —
+no `cargo`, `brew`, `winget` or system packages:
+
+| Tool                             | Source in the flake                    |
+| -------------------------------- | -------------------------------------- |
+| `typst` 0.15+                    | `pkgs.typst`                           |
+| `pdftotext` (optional)           | `pkgs.poppler-utils`                   |
+| `python3` + `markdown-it-py`     | `pkgs.python3.withPackages`            |
+| `jq` (optional)                  | `pkgs.jq`                              |
+
+Ecosystem tools come from nixpkgs on demand: `nix run nixpkgs#typstyle -- …`
+(formatter), `nix run nixpkgs#tytanic -- run` (visual tests), `nix run
+nixpkgs#tinymist` (LSP). `typst-package-check` is not packaged — validate
+`typst.toml` by hand.
 
 ## API Reference Search
 

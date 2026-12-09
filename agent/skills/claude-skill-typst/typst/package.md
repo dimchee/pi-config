@@ -139,7 +139,7 @@ cp -r . ~/.local/share/typst/packages/local/my-package/0.1.0/
 [tytanic](https://github.com/typst-community/tytanic) (`tt`) compiles test files, renders pages to PNG, and diffs against stored references.
 
 ```bash
-cargo install tytanic
+nix run nixpkgs#tytanic -- --help   # or in a shell: nix shell nixpkgs#tytanic -c tt run
 ```
 
 Directory layout:
@@ -165,32 +165,30 @@ Test file (`tests/basic/test.typ`):
 Commands:
 
 ```bash
-tt run                  # compile and compare all tests against refs
-tt run basic            # run a specific test
-tt update               # accept current output as new references
-tt list                 # list discovered tests
+ntt run                  # compile and compare all tests against refs
+ntt run basic            # run a specific test
+ntt update               # accept current output as new references
+ntt list                 # list discovered tests
 ```
+
+(`ntt` = `nix shell nixpkgs#tytanic -c tt` in the sandbox.)
 
 Commit `ref/` images to version control so CI can detect regressions. See the [tytanic guide](https://typst-community.github.io/tytanic/) for ephemeral references and advanced test modes.
 
 ### Formatting with typstyle
 
 ```bash
-cargo install typstyle
-typstyle -i lib.typ src/*.typ       # format in place
-typstyle --check lib.typ src/*.typ  # CI check (exit 1 if unformatted)
+nix shell nixpkgs#typstyle -c sh -c 'typstyle -i lib.typ src/*.typ'       # format in place
+nix shell nixpkgs#typstyle -c sh -c 'typstyle --check lib.typ src/*.typ'  # CI check (exit 1 if unformatted)
 ```
 
 ## Publishing
 
 ### Validate with typst-package-check
 
-Run the [official validator](https://github.com/typst/package-check) before submitting to Typst Universe:
-
-```bash
-cargo install typst-package-check
-typst-package-check check .
-```
+Run the [official validator](https://github.com/typst/package-check) before submitting to Typst Universe.
+It is not packaged in nixpkgs, so in the sandbox validate `typst.toml` by hand
+against the checks below (outside a jail: `cargo install typst-package-check`).
 
 Checks: `typst.toml` schema, entrypoint exists, package compiles, license valid, file size limits.
 
