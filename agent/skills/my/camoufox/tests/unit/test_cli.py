@@ -52,6 +52,18 @@ class TestParserContract:
             a = build_parser().parse_args(["--debug", *argv])
             assert a.debug is True
 
+    def test_global_port_survives_subcommand(self):
+        """`cam --port 8937 open URL` must use the explicit port."""
+        p = build_parser()
+        assert p.parse_args(["--port", "8937", "sessions"]).port == 8937
+        assert p.parse_args(["sessions", "--port", "8937"]).port == 8937
+        assert p.parse_args(["sessions"]).port == 8931
+
+    def test_update_subcommand(self):
+        p = build_parser()
+        assert p.parse_args(["update"]).check is False
+        assert p.parse_args(["update", "--check"]).check is True
+
 
 class TestSnippetPath:
     def test_absolute_existing_file_passes_through(self, tmp_path):

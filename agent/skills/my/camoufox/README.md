@@ -1,7 +1,8 @@
-# Camoufox agent tool
+# Camoucat agent tool
 
 Local HTTP server (`camoufox_tool/server.py`) owning a dynamic pool of stealth
-[Camoufox](https://github.com/daijro/camoufox) browsers, plus a CLI
+[Camoucat](https://github.com/daijro/camoucat) (formerly Camoufox) browsers,
+plus a CLI
 (`camoufox_tool/cli.py`) for agents:
 
 - **Web search** via DuckDuckGo (lite layout, automatic html fallback) →
@@ -24,5 +25,14 @@ Tests: `pytest` runs offline against local fixture pages; `RUN_LIVE=1 pytest`
 additionally exercises live DuckDuckGo search.
 
 Fully Nix-packaged: browser binaries (with the loader patched for NixOS), uBlock
-Origin and GeoIP data are pinned store paths, and Xvfb is provided for headless
-runs; see `camoufox.nix` (imported by `~/.pi/flake.nix`).
+Origin, GeoIP data and the fpgen model are pinned store paths; the browser runs
+in native headless mode (no Xvfb needed). Playwright is pinned to the wheel
+matching camoucore's Juggler protocol (currently 1.62.x). See `camoufox.nix`
+(imported by `~/.pi/flake.nix`).
+
+Update pins (PyPI/Camoucat browser/GeoIP/fpgen) with:
+
+```sh
+nix run ~/.pi#cam -- update --check   # report changes only
+nix run ~/.pi#cam -- update           # rewrite pins in camoufox.nix
+```

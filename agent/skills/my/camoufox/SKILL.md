@@ -1,24 +1,27 @@
 ---
 name: camoufox
-description: Web search (DuckDuckGo, markdown) and anti-bot browsing via Camoufox. Use when a page blocks plain HTTP fetches or shows captcha/anti-bot pages, for web searches, or any browsing task needing a real browser fingerprint. Exposes search plus a large part of the Playwright API.
+description: Web search (DuckDuckGo, markdown) and anti-bot browsing via Camoucat (formerly Camoufox). Use when a page blocks plain HTTP fetches or shows captcha/anti-bot pages, for web searches, or any browsing task needing a real browser fingerprint. Exposes search plus a large part of the Playwright API.
 ---
 
-# Camoufox browsing & search tool
+# Camoucat browsing & search tool
 
 A local server (`camoufox_tool/server.py`) owns a pool of stealth Firefox
-instances (Camoufox). The client `camoufox_tool/cli.py` is the only thing you
-need to call. The server **starts automatically** on first use — never manage
-its lifecycle.
+instances (Camoucat, formerly Camoufox) running in native headless mode. The
+client `camoufox_tool/cli.py` is the only thing you need to call. The server
+**starts automatically** on first use — never manage its lifecycle.
 
 Everything is Nix-packaged as packages of the `~/.pi` flake; always invoke
 through nix so the right Python, libraries and pinned browser binaries are used.
 
 **Sandbox notes (pi jail).** Network and loopback (`127.0.0.1:8931`) work, but
 `~` is an ephemeral tmpfs: keep downloads, screenshots and snippet files under
-the project dir (e.g. `./tmp`) or `~/.pi`. `~/.cache/camoufox` and
-`~/.local/state/camoufox-server/` are writeable but wiped when pi exits — the
-wrapper re-links the browser out of the store on every launch, so that is
-normal, and the server log only exists for the current session.
+the project dir (e.g. `./tmp`) or `~/.pi`. Browser cache data lives in
+`~/.cache/camoucat` (browsers), `~/.cache/camoucore/geoip` (GeoIP) and
+`~/.cache/camoucat-fpgen` (fpgen model); server state is
+`~/.local/state/camoufox-server/`. These are writeable but wiped when pi exits
+— the wrapper re-links/copies the pinned data out of the store on every
+launch, so that is normal, and the server log only exists for the current
+session.
 
 **Commands work from any directory** — the wrapper sets `PYTHONPATH` to this
 skill directory itself:
@@ -168,7 +171,20 @@ Useful patterns:
 
 The JSON API is also directly reachable at http://127.0.0.1:8931 — see the
 `camoufox_tool/server.py` docstring for all endpoints (incl. `POST /release`
-to force-close all sessions).
+to force-close all sessions). `GET /health` reports the tool/server version.
+
+## Staying up to date
+
+The skill pins the latest stable `camoucat` on PyPI, its paired `camoucore`
+dependencies and the matching Camoucat browser build:
+
+```sh
+nix run ~/.pi#cam -- update --check   # exit 1 + list changes if an update exists
+nix run ~/.pi#cam -- update           # rewrite pins in camoufox.nix
+```
+
+After an update the next `cam` call rebuilds with the new versions. Updates
+are only written to the marker-delimited pin block in `camoufox.nix`.
 
 ## Limits & gotchas
 
@@ -176,8 +192,8 @@ to force-close all sessions).
   commands share this pool. If commands hang: another agent may hold all
   instances — check `sessions`, close stale ones or `close-all`; the server
   log shows `[pool] all N instance(s) busy; waiting...` lines.
-- Never run your own Playwright/Camoufox instance alongside: it would create
-  `~/camoufox` junk dirs; the server's HOME is redirected to
+- Never run your own Playwright/Camoucat instance alongside: it would create
+  junk state dirs in HOME; the server's HOME is redirected to
   `~/.local/state/camoufox-server`.
 - Server log (tracebacks land here, not on your terminal):
   `~/.local/state/camoufox-server/server.log`.
@@ -199,4 +215,5 @@ to force-close all sessions).
 | `[code: timeout]` on open/search | slow site → raise `--timeout` (open/search) |
 | `unknown_session` | session died (browser crash) or wrong id → `sessions`, then re-open |
 | Commands hang ~30s+ then fail | pool exhausted by another client → `sessions`, close stale, or `close-all` |
+| `error: port 8931 is served by an old/foreign camoufox-tool server` | stale server from an older build (or another process) on the port → run `pkill -f camoufox_tool.server` **outside the sandbox**, or pass `--port <N>` |
 | HTTP 404 content returned happily | expected; pass `--fail-on-http-error` to `open` if you want exit≠0 |

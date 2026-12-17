@@ -1,7 +1,7 @@
-"""Camoufox agent server: DuckDuckGo search + general browsing API.
+"""Camoucat (formerly Camoufox) agent server: DuckDuckGo search + general browsing API.
 
-Owns a dynamic pool of Camoufox browser instances (headless="virtual") and
-serves a small local HTTP API for agents.
+Owns a dynamic pool of Camoucat browser instances (headless) and serves a
+small local HTTP API for agents.
 
 Search (markdown output):
     GET  /search?q=<query>&n=<max>[&timeout_ms=&retries=&engine=lite|html][&next=<token>]
@@ -44,6 +44,7 @@ import traceback
 import urllib.parse
 import uuid
 
+from camoufox_tool import SKILL_VERSION
 from camoufox_tool.browser import redirect_home, spawn_browser
 from camoufox_tool.config import Config
 from camoufox_tool.ddg import (
@@ -79,6 +80,18 @@ class SearchServer:
         self.sessions: dict[str, dict] = {}
         self._last_ddg_hit = 0.0  # monotonic clock, for search min-interval
         self.debug = bool(os.environ.get("CAMOUFOX_DEBUG"))
+
+    @staticmethod
+    def installed_browser_verstr() -> str | None:
+        """Version of the pinned browser build, for /health (never raises)."""
+        with contextlib.suppress(Exception):
+            from camoufox_tool.browser import redirect_home
+
+            redirect_home()
+            from camoucore.camoucat.pkgman import installed_verstr
+
+            return installed_verstr()
+        return None
 
     async def _athrottle_ddg(self):
         interval = self.cfg.search_min_interval
@@ -469,6 +482,15 @@ async def handle_request(server: SearchServer, method: str, path: str,
 
     try:
         match route:
+            case ("GET", "/health"):
+                # Cheap identity probe: lets the CLI detect a stale server
+                # from an older build squatting on the port.
+                return 200, {
+                    "name": "camoufox-tool",
+                    "version": SKILL_VERSION,
+                    "browser": server.installed_browser_verstr(),
+                }
+
             case ("GET", "/search"):
                 n = min(int(query.get("n", [server.cfg.default_max_results])[0]), 50)
                 token = query.get("next", [None])[0]
