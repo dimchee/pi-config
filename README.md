@@ -52,12 +52,12 @@ plain `tools.nix` next to its `SKILL.md`:
 nix shell ~/.pi#typst-tools    -c typst compile doc.typ
 nix shell ~/.pi#python-tools   -c python3 script.py
 nix shell ~/.pi#lean4-tools    -c lake build
-nix shell ~/.pi#camoufox-tools -c cam search "query"
+nix shell ~/.pi#camoucat-tools -c cam search "query"
 nix shell ~/.pi#tools          -c …    # all of the above
 ```
 
-Also exposed: `cam`, `camoufox-server`, `camoufox-data`, `lean4-elan`, and
-`devShells.x86_64-linux.camoufox` (`nix develop ~/.pi#camoufox -c pytest`).
+Also exposed: `cam`, `camoucat-server`, `camoucat-data`, `lean4-elan`, and
+`devShells.x86_64-linux.camoucat` (`nix develop ~/.pi#camoucat -c pytest`).
 
 Add packages in `agent/skills/*/*/tools.nix`, reference it from `flake.nix`,
 then `git add` new files — nix ignores untracked files inside a git repo.

@@ -29,7 +29,7 @@
       typst-tools = import ./agent/skills/claude-skill-typst/typst/tools.nix { inherit pkgs; };
       python-tools = import ./agent/skills/my/python/tools.nix { inherit pkgs; };
       lean4-tools = import ./agent/skills/my/lean4/tools.nix { inherit pkgs; };
-      camoufox = import ./agent/skills/my/camoufox/camoufox.nix { inherit pkgs; };
+      camoucat = import ./agent/skills/my/camoucat/camoucat.nix { inherit pkgs; };
 
       permissions =
         allowConfigEdits: combinators:
@@ -45,6 +45,21 @@
             pkgs.nodejs
             pkgs.git
             pkgs.bashInteractive # only /bin/sh is bound otherwise, so pi falls back to POSIX sh for the bash tool.
+            python-tools # python3 with requests, pandas, openpyxl, pillow, bs4, pyyaml, rich.
+            pkgs.curl
+            pkgs.jq
+            pkgs.gnugrep
+            pkgs.gnused
+            pkgs.gawk
+            pkgs.findutils
+            pkgs.diffutils
+            pkgs.file
+            pkgs.unzip
+            pkgs.gnutar
+            pkgs.which
+            pkgs.procps
+            pkgs.xxd
+            pkgs.snip
           ])
           (set-env "NIX_REMOTE" "daemon")
           (readonly "/nix/store")
@@ -52,6 +67,8 @@
           (try-readwrite "/nix/var/nix/gc-socket")
           (try-readonly "/etc/nix")
           (try-readonly "/etc/static/nix")
+          (set-env "SNIP_CONFIG" (noescape "\"$HOME/.pi/snip/config.toml\""))
+          (set-env "SNIP_TEE_DIR" (noescape "\"$HOME/.pi/snip/tee\""))
         ]
         ++ pkgs.lib.optionals (!allowConfigEdits) [
           (readonly (noescape "\"$HOME/.pi/flake.nix\""))
@@ -67,8 +84,8 @@
 
         inherit typst-tools python-tools lean4-tools;
         lean4-elan = pkgs.elan; # projects with their own lean-toolchain
-        inherit (camoufox) cam camoufox-server camoufox-data;
-        camoufox-tools = camoufox.tools;
+        inherit (camoucat) cam camoucat-server camoucat-data;
+        camoucat-tools = camoucat.tools;
 
         # Everything in one shell. `python3` resolves to python-tools; use the
         # per-skill packages when a script needs that skill's python packages.
@@ -78,12 +95,12 @@
             python-tools
             typst-tools
             lean4-tools
-            camoufox.tools
+            camoucat.tools
           ];
           ignoreCollisions = true;
         };
       };
 
-      devShells.${system}.camoufox = camoufox.shell;
+      devShells.${system}.camoucat = camoucat.shell;
     };
 }

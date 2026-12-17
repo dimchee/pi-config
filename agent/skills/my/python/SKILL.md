@@ -38,28 +38,23 @@ Before writing code:
 4. Create the smallest script that solves the task.
 5. Run it and verify the output.
 
-## Running Scripts (sandboxed — no system Python)
+## Running Scripts (sandboxed)
 
-There is no `python3` on the jail's PATH. Its interpreter is the `~/.pi` flake
-package `python-tools`, with the packages below already importable:
+`python3` on the jail's PATH is the `~/.pi` flake package `python-tools`, with
+the packages below already importable — run scripts directly:
 
 ```bash
 cat > script.py <<'EOF'
 import requests
 print(requests.get("https://example.com").status_code)
 EOF
-nix shell ~/.pi#python-tools -c python3 script.py
+python3 script.py
 ```
 
 Need another library? Add it to `tools.nix` next to this SKILL.md (`ps.<name>`),
 `git add` it (nix ignores untracked files), and rerun — nixpkgs is pinned by
 `~/.pi/flake.lock`, nothing is installed globally.
 
-One-off stdlib script without the skill flake also works:
-
-```bash
-nix run nixpkgs#python3 -- script.py
-```
 
 ## Common Package Mapping
 

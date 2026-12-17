@@ -5,6 +5,8 @@ pkgs.symlinkJoin {
   name = "typst-tools";
   paths = [
     pkgs.typst
+    pkgs.typstyle # formatter
+    pkgs.tytanic # visual test runner
     pkgs.poppler-utils # pdftotext, for text-level verification
     pkgs.jq
     # scripts/ need markdown-it-py.

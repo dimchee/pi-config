@@ -133,14 +133,17 @@ no `cargo`, `brew`, `winget` or system packages:
 | Tool                             | Source in the flake                    |
 | -------------------------------- | -------------------------------------- |
 | `typst` 0.15+                    | `pkgs.typst`                           |
+| `typstyle` (formatter)           | `pkgs.typstyle`                        |
+| `tytanic` (visual test runner)   | `pkgs.tytanic`                         |
 | `pdftotext` (optional)           | `pkgs.poppler-utils`                   |
 | `python3` + `markdown-it-py`     | `pkgs.python3.withPackages`            |
 | `jq` (optional)                  | `pkgs.jq`                              |
 
-Ecosystem tools come from nixpkgs on demand: `nix run nixpkgs#typstyle -- …`
-(formatter), `nix run nixpkgs#tytanic -- run` (visual tests), `nix run
-nixpkgs#tinymist` (LSP). `typst-package-check` is not packaged — validate
-`typst.toml` by hand.
+`typstyle` and `tytanic` are included in `typst-tools`:
+`nix shell ~/.pi#typst-tools -c typstyle …`,
+`nix shell ~/.pi#typst-tools -c tytanic run`. `tinymist` (LSP) comes from
+nixpkgs on demand: `nix run nixpkgs#tinymist`. `typst-package-check` is not
+packaged — validate `typst.toml` by hand.
 
 ## API Reference Search
 

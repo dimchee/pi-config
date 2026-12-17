@@ -1,20 +1,36 @@
 {
-  "lastChangelogVersion": "1.8.0",
+  "lastChangelogVersion": "1.10.0",
   "theme": "dark",
-  "defaultProvider": "opencode-free",
-  "defaultModel": "deepseek-v4.1-flash-free",
+  "defaultProvider": "nvidia",
+  "defaultModel": "minimaxai/minimax-m3.1-flash",
   "defaultThinkingLevel": "high",
   "packages": [
     "npm:pi-nvim",
     "npm:pi-questions",
-    "npm:@zeldrisho/pi-opencode-free"
+    "npm:@zeldrisho/pi-opencode-free",
+    "npm:@hsingjui/pi-hooks",
+    "npm:pi-subagents"
   ],
   "compaction": {
-    "enabled": false
+    "enabled": true
   },
   "extensionChangelogVersions": {
     "{\"source\":\"npm:@zeldrisho/pi-opencode-free\",\"scope\":\"user\"}": "0.6.0",
-    "{\"source\":\"npm:@aliou/pi-guardrails\",\"scope\":\"user\"}": "0.24.1"
+    "{\"source\":\"npm:@aliou/pi-guardrails\",\"scope\":\"user\"}": "0.24.1",
+    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0"
   },
-  "quietStartup": "header"
+  "quietStartup": "header",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "snip hook pi"
+          }
+        ]
+      }
+    ]
+  }
 }
