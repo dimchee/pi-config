@@ -8,8 +8,7 @@
     "npm:pi-nvim",
     "npm:pi-questions",
     "npm:@zeldrisho/pi-opencode-free",
-    "npm:@hsingjui/pi-hooks",
-    "npm:pi-subagents"
+    "npm:@hsingjui/pi-hooks"
   ],
   "compaction": {
     "enabled": true
