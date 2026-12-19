@@ -1,0 +1,44 @@
+name: "nix-run"
+version: 1
+description: "Strips Nix noise around nix run/shell/develop while preserving command output"
+
+match:
+  command: "nix"
+  subcommand:
+    - "run"
+    - "shell"
+    - "develop"
+
+streams:
+  - stdout
+  - stderr
+
+pipeline:
+  - action: "strip_ansi"
+  - action: "remove_lines"
+    pattern: "^warning: Git tree '.*' is dirty\\s*$"
+  - action: "remove_lines"
+    pattern: "^waiting for another Nix process"
+  - action: "remove_lines"
+    pattern: "^evaluating "
+  - action: "remove_lines"
+    pattern: "^(building|copying path|downloading|fetching|unpacking|querying info about|pushing path) "
+  - action: "on_empty"
+    message: "ok (no output)"
+
+on_error: "passthrough"
+
+tests:
+  - name: "preserves program output and strips nix noise"
+    input: |
+      hello from the program
+      warning: Git tree '/home/user/proj' is dirty
+      waiting for another Nix process to finish fetching input 'git+file:///home/user/proj'...
+      evaluating 'packages.x86_64-linux.cam'...
+    expected: |
+      hello from the program
+  - name: "noise-only output becomes on_empty message"
+    input: |
+      warning: Git tree '/home/user/proj' is dirty
+    expected: |
+      ok (no output)

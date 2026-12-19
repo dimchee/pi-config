@@ -1,0 +1,91 @@
+name: "nix"
+version: 1
+description: "Condensed nix output: strips evaluation/progress noise and caps verbose logs"
+
+match:
+  command: "nix"
+  subcommand:
+    - "add-to-store"
+    - "build"
+    - "bundle"
+    - "cat"
+    - "config"
+    - "copy"
+    - "copy-closure"
+    - "derivation"
+    - "diff-closures"
+    - "doctor"
+    - "dump-path"
+    - "edit"
+    - "env"
+    - "eval"
+    - "flake"
+    - "gc"
+    - "hash"
+    - "log"
+    - "ls"
+    - "make-content-addressed"
+    - "nar"
+    - "optimise"
+    - "path-info"
+    - "print-dev-env"
+    - "profile"
+    - "registry"
+    - "search"
+    - "show-config"
+    - "store"
+    - "upgrade-nix"
+    - "why-depends"
+
+streams:
+  - stdout
+  - stderr
+
+pipeline:
+  - action: "strip_ansi"
+  - action: "keep_lines"
+    pattern: "\\S"
+  - action: "remove_lines"
+    pattern: "^warning: Git tree '.*' is dirty\\s*$"
+  - action: "remove_lines"
+    pattern: "^waiting for another Nix process"
+  - action: "remove_lines"
+    pattern: "^evaluating "
+  - action: "remove_lines"
+    pattern: "^checking (flake output|derivation) "
+  - action: "remove_lines"
+    pattern: "^derivation evaluated to "
+  - action: "remove_lines"
+    pattern: "^(building|copying path|downloading|fetching|unpacking|querying info about|pushing path) "
+  - action: "remove_lines"
+    pattern: "^deleting '/nix/store/"
+  - action: "truncate_lines"
+    max: 200
+  - action: "head"
+    n: 120
+  - action: "on_empty"
+    message: "ok (no output)"
+
+on_error: "passthrough"
+
+tests:
+  - name: "strips nix progress and warnings, keeps results and errors"
+    input: |
+      { a = 1; }
+      warning: Git tree '/home/user/proj' is dirty
+      evaluating 'packages'...
+      evaluating 'packages.x86_64-linux.hello'...
+      copying path '/nix/store/abc-hello' from 'https://cache.nixos.org'...
+      building '/nix/store/abc-hello.drv'...
+      error: attribute 'b' missing
+             at «string»:1:1:
+    expected: |
+      { a = 1; }
+      error: attribute 'b' missing
+             at «string»:1:1:
+  - name: "noise-only output becomes on_empty message"
+    input: |
+      warning: Git tree '/home/user/proj' is dirty
+      waiting for another Nix process to finish fetching input 'git+file:///home/user/proj'...
+    expected: |
+      ok (no output)
