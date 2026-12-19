@@ -2,7 +2,7 @@
   "lastChangelogVersion": "1.10.0",
   "theme": "dark",
   "defaultProvider": "nvidia",
-  "defaultModel": "minimaxai/minimax-m3.1-flash",
+  "defaultModel": "thinkingmachines/inkling-2-mini",
   "defaultThinkingLevel": "high",
   "packages": [
     "npm:pi-nvim",
