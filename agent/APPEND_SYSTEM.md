@@ -79,6 +79,8 @@ before finishing.
 ## Limits
 
 Network works; loopback servers OK during the turn. No sudo, no systemd, no
-display/X11, no `--new-session`; browsing goes through the `camoucat` skill
-(headless Firefox with its own Xvfb), not Chrome. Nix/NixOS questions: use the
-`nixos` skill; verify with `nix eval`/`nix run`.
+`--new-session`. Display access is only available when launched from a host
+Wayland desktop with `nix run ~/.pi#gui` (Wayland and private Xwayland).
+Browsing goes through the `camoucat` skill (headless Firefox with its own
+Xvfb), not Chrome. Nix/NixOS questions: use the `nixos` skill; verify with
+`nix eval`/`nix run`.

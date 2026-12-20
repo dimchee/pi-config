@@ -11,17 +11,25 @@ alias pi = "nix run ~/.pi"
 
 ## Sandbox
 
-`flake.nix` wraps pi in a bubblewrap jail (jail.nix). Two entry points:
+`flake.nix` wraps pi in a bubblewrap jail (jail.nix). Launch modes:
 
 ```
 nix run ~/.pi          # normal use: ~/.pi/flake.*, ~/.pi/agent/extensions are read-only
 nix run ~/.pi#config   # config mode: allows editing the flake, extensions and settings
+nix run ~/.pi#gui      # GUI mode: Wayland and a private Xwayland server
 ```
 
 The jail gives pi network access, the project directory and `~/.pi`, a Nix
 daemon socket, and `/nix/store`; everything else in `$HOME` is absent and
 `~`/`/tmp` are ephemeral. The rules pi follows inside it are in
 `agent/APPEND_SYSTEM.md`.
+
+Start `nix run ~/.pi#gui` in a terminal on the host Wayland desktop, from the
+project directory. For Red View, use its X11 backend inside that pi session:
+
+```sh
+GDK_BACKEND=x11 nix run .#red-view -- src/gui.red
+```
 
 ## Project devShells
 

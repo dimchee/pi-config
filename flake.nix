@@ -81,6 +81,14 @@
       packages.${system} = {
         default = jail "pi" pi (permissions false);
         config = jail "pi-config" pi (permissions true);
+        gui = jail "pi-gui" pi (
+          combinators:
+          permissions false combinators
+          ++ (with combinators; [
+            xwayland # Private X server for X11 apps on the host Wayland desktop.
+            (try-readonly "/etc/fonts")
+          ])
+        );
 
         inherit typst-tools python-tools lean4-tools;
         lean4-elan = pkgs.elan; # projects with their own lean-toolchain
