@@ -14,15 +14,24 @@ alias pi = "nix run ~/.pi"
 `flake.nix` wraps pi in a bubblewrap jail (jail.nix). Launch modes:
 
 ```
-nix run ~/.pi          # normal use: ~/.pi/flake.*, ~/.pi/agent/extensions are read-only
-nix run ~/.pi#config   # config mode: allows editing the flake, extensions and settings
-nix run ~/.pi#gui      # GUI mode: Wayland and a private Xwayland server
+nix run ~/.pi             # normal use: starts in the current project
+nix run ~/.pi#config      # starts in ~/.pi and allows editing the flake and extensions
+nix run ~/.pi#nvim-config  # starts in the Neovim config directory with write access
+nix run ~/.pi#gui         # GUI mode: Wayland and a private Xwayland server
 ```
 
-The jail gives pi network access, the project directory and `~/.pi`, a Nix
-daemon socket, and `/nix/store`; everything else in `$HOME` is absent and
-`~`/`/tmp` are ephemeral. The rules pi follows inside it are in
-`agent/APPEND_SYSTEM.md`.
+Pi uses the `nvim` on the host's `PATH` when it resolves to a Nix store
+executable; otherwise it uses the bundled Neovim. Its config directory
+(default `~/.config/nvim`, respecting `XDG_CONFIG_HOME` and `NVIM_APPNAME`)
+is mounted read-only except in `#nvim-config`. Neovim data, state, and cache
+are not mounted separately. If the config itself points into `/nix/store`,
+edit its source outside the jail instead.
+
+The jail gives Pi network access, `~/.pi`, a Nix daemon socket, and
+`/nix/store`. Normal and GUI sessions also mount the current project.
+`~/.pi/flake.nix`, `~/.pi/flake.lock`, and `~/.pi/agent/extensions` are
+read-only outside `#config`. Unmounted parts of `$HOME` and `/tmp` are
+ephemeral. The jail rules are in `agent/APPEND_SYSTEM.md`.
 
 Start `nix run ~/.pi#gui` in a terminal on the host Wayland desktop, from the
 project directory. For Red View, use its X11 backend inside that pi session:

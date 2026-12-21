@@ -2,23 +2,26 @@
 
 # Sandboxed environment — read before running commands
 
-pi runs in a bubblewrap jail from `~/.pi/flake.nix` (jail.nix). No system
-packages, no `$HOME` contents, no services: every tool comes from Nix.
+pi runs in a bubblewrap jail from `~/.pi/flake.nix` (jail.nix). Only
+explicitly mounted host paths are visible, and tools come from Nix.
 
 ## Filesystem
 
-- Persistent + writable: `$PWD` and `~/.pi`. `~`, `/tmp`, `~/.cache`,
-  `~/.config`, `~/.local`, `~/.npm` are writable tmpfs, wiped on exit — keep
-  what matters in `./tmp` or `~/.pi/tmp`.
-- Read-only: `/nix/store`, `/etc/nix`, `~/.gitconfig`, `~/.pi/flake.{nix,lock}`,
-  `~/.pi/agent/extensions`. The rest of `~` does not exist.
-- `~/.pi/flake.nix` and `agent/extensions` are read-only here. If a mount or
-  package is missing, name the `flake.nix` line that would add it and say the
-  user must relaunch with `nix run ~/.pi#config` — don't work around the jail.
+- Persistent + writable: the current project in normal and GUI sessions,
+  and `~/.pi` in all sessions. Unmounted parts of `~` and `/tmp` are ephemeral —
+  keep what matters in `./tmp` or `~/.pi/tmp`.
+- Read-only: `/nix/store`, `/etc/nix`, `~/.gitconfig`, and the Neovim config
+  directory (normally `~/.config/nvim`). `~/.pi/flake.{nix,lock}` and
+  `~/.pi/agent/extensions` are read-only except in `nix run ~/.pi#config`,
+  which starts in `~/.pi`. If a mount or package is missing, name the
+  `flake.nix` line that would add it and tell the user to relaunch in that mode.
+- `nix run ~/.pi#nvim-config` starts in the Neovim config directory and is
+  the only mode that mounts it writable. Don't work around the jail.
 
 ## Tools
 
-On PATH: `nix` (+daemon), `git`, `node`/`npm`, `bash`, `rg`, `fd`, coreutils,
+On PATH: `nvim` (the host's Nix install or a bundled fallback),
+`nix` (+daemon), `git`, `node`/`npm`, `bash`, `rg`, `fd`, coreutils,
 `python3` (from `~/.pi#python-tools`: requests, pandas, openpyxl, pillow,
 beautifulsoup4, pyyaml, rich), `curl`, `jq`, `grep`, `sed`, `awk`, `find`,
 `diff`, `file`, `unzip`, `tar`, `which`, `ps`, `xxd`, `/bin/sh`.
