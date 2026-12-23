@@ -60,6 +60,15 @@ Only projects with a `flake.nix` are affected, and the first command in such a
 project pays for one `nix develop` (well under a second once cached). Use
 `nix run ~/.pi#config` to edit the extension or the flake.
 
+## HTML authoring and previews
+
+Pi loads the [HTML Web skill](agent/skills/my/html-web/SKILL.md) and the
+[preview extension](agent/extensions/pi-editor/) automatically. Run `/reload`
+in an open session, then use `/skill:html-web` to invoke the skill explicitly
+or `/web-preview path/to/index.html` to start a local editing preview. Pi can
+also use `visual_question` to ask you to choose between rendered designs.
+See the [preview guide](agent/skills/my/html-web/references/pi-editor.md).
+
 ## Skill toolboxes
 
 This flake is the single entry point for skill tools; each skill only has a

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Choose a slide design</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/missing.css@1.3.0/dist/missing.min.css">
+  <style>
+    :root { --line-length: 72rem; }
+    .choices {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    }
+    .slide {
+      aspect-ratio: 16 / 9;
+      display: grid;
+      align-content: center;
+      gap: .5rem;
+      padding: 6%;
+      background: #122641;
+      color: #fff;
+      border-radius: .4rem;
+    }
+    .slide > * { margin: 0; }
+    .metric { font-size: clamp(2rem, 5vw, 4rem); line-height: 1; color: #8ff0cc; }
+    .metric-first { text-align: center; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Which summary slide should we use?</h1>
+    <div class="choices">
+      <article class="box">
+        <h2>A — Title first</h2>
+        <div class="slide">
+          <h3>Launch results</h3>
+          <strong class="metric">38%</strong>
+          <p>More signups in the first week</p>
+        </div>
+        <p>Leads with context before showing the result.</p>
+      </article>
+      <article class="box">
+        <h2>B — Metric first</h2>
+        <div class="slide metric-first">
+          <strong class="metric">38%</strong>
+          <h3>Launch results</h3>
+          <p>More signups in the first week</p>
+        </div>
+        <p>Makes the result the first thing you see.</p>
+      </article>
+    </div>
+  </main>
+</body>
+</html>
